@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ערב שירה | חורשת האקליפטוס ולי ולך</title>
+<style>
+@font-face{font-family:Assistant;src:url("Assistant.ttf") format("truetype");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:Heebo;src:url("Heebo.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:FrankRuhlLibre;src:url("FrankRuhlLibre.ttf") format("truetype");font-style:normal;font-weight:300 900;font-display:swap}
+@font-face{font-family:Rubik;src:url("Rubik-Variable.ttf") format("truetype");font-style:normal;font-weight:300 900;font-display:swap}
+:root{color-scheme:light;font-family:Rubik,Arial,sans-serif;color:#283c32}
+*{box-sizing:border-box}
+body{margin:0;background:#e7e6dc}
+.app{min-height:100dvh;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;padding:.75rem clamp(1rem,3vw,2.5rem);background:#faf9f3;box-shadow:0 2px 15px #23352810}
+.brand{font-size:1.2rem;font-weight:700;white-space:nowrap}
+.song-list{display:flex;justify-content:flex-start;gap:.45rem;flex-wrap:nowrap;overflow-x:auto;max-width:min(100%,32rem);min-width:0;scrollbar-width:thin}.song-list .song-button{flex:0 0 auto;white-space:nowrap}
+button,select{font:inherit;cursor:pointer}
+.font-controls{display:flex;align-items:center;gap:.35rem;white-space:nowrap;color:#344c3b}
+.font-controls select,.font-controls button{border:1px solid #aab8a7;background:#fffdf7;color:#344c3b;border-radius:5px;min-height:2.4rem;padding:.35rem .55rem}
+.font-controls button{min-width:2.6rem;font-weight:700}
+.font-controls output{min-width:3.2rem;text-align:center;font-size:.9rem}
+.song-button{border:0;background:transparent;color:#3b5142;border-radius:50px;padding:.6rem 1rem;font-weight:700}
+.song-button[aria-current=true]{background:#dfe9d9}
+.screen-button{border:1px solid #aab8a7;background:transparent;color:#344c3b;padding:.6rem 1rem;border-radius:5px;white-space:nowrap}
+main{flex:1;display:grid;place-items:center;padding:clamp(.5rem,2vh,1.5rem)}
+.slide{width:min(100%,calc((100dvh - 10rem)*16/9));aspect-ratio:16/9;max-height:calc(100dvh - 10rem);position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;background-color:#fcf6e9;background-size:cover;background-position:center;box-shadow:0 6px 28px #23352825}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 3%,rgba(255,251,239,.52) 28%,rgba(255,251,239,.82) 50%,rgba(255,251,239,.55) 76%,transparent 98%);pointer-events:none}
+.slide-content{position:relative;width:82%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:3% 0 1%;text-shadow:0 1px 0 #fff8}
+h1{font-size:clamp(1.5rem,3.25vw,3.25rem);line-height:1.05;margin:0;color:#2f4c3a}
+.credit{font-size:clamp(.85rem,1.35vw,1.3rem);line-height:1.25;margin:.35em 0 0;color:#604c40}
+.lyrics{flex:1;min-height:0;position:relative;width:100%;font-size:clamp(2rem,4.1vw,4rem);line-height:1.24;font-weight:450;overflow:hidden;direction:ltr}
+[contenteditable="plaintext-only"]{outline:2px dashed #b17a4d;outline-offset:4px;cursor:text;background:#fffdf3c9}.verse[contenteditable="plaintext-only"]{touch-action:auto;user-select:text}
+.verse{position:absolute;direction:rtl;margin:0;white-space:pre;width:max-content;text-align:center;transform:translate(-50%,-50%);touch-action:none}.lyrics.editing .verse{outline:2px dashed #557c61;outline-offset:8px;cursor:grab;background:#fffdf280}.lyrics.editing .verse:active{cursor:grabbing}.lyrics.editing .verse:focus-visible{outline:3px solid #bd875a}
+.controls{direction:rtl;display:flex;align-items:center;justify-content:center;gap:1.5rem;padding:.3rem 1rem 1rem}
+.nav-button{border:0;background:#344f3d;color:#fff;padding:.72rem 1.35rem;border-radius:6px;font-weight:700;min-width:6.8rem}
+.nav-button:disabled{opacity:.35;cursor:default}
+.counter{min-width:5.4rem;text-align:center;color:#445447;font-weight:700;font-variant-numeric:tabular-nums}
+.help{color:#5b685d;font-size:.86rem}
+button:focus-visible{outline:3px solid #b17a4d;outline-offset:3px}
+@media(max-width:700px){.toolbar{justify-content:center;flex-wrap:wrap}.brand{display:none}.screen-button{font-size:.9rem}.slide{width:100%;max-height:none;min-height:65vh;aspect-ratio:auto}.slide-content{padding-top:7%;width:86%}.lyrics{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.35}.controls{gap:.7rem}.help{display:none}}
+@media(max-height:600px) and (min-width:701px){.toolbar{padding:.35rem 1rem}.controls{padding:.3rem}.slide{max-height:calc(100dvh - 7rem);width:min(100%,calc((100dvh - 7rem)*16/9))}.lyrics{font-size:min(3rem,7vh)}h1{font-size:min(2.8rem,6vh)}}
+:fullscreen .app{background:#171f18}
+:fullscreen .slide{max-height:calc(100dvh - 9rem);width:min(100%,calc((100dvh - 9rem)*16/9))}
+.score-row{display:flex;direction:rtl;justify-content:center;align-items:end;margin:.12em 0;line-height:1.18}
+.score-fragment{display:inline-flex;flex-direction:column;align-items:flex-start}
+.score-symbol{color:#2c604c;font:650 var(--symbol-size,.45em)/1.2 Arial,sans-serif;min-height:1.2em;text-shadow:0 1px 3px white}
+#chord-layer[aria-pressed=true]{background:#345f4c;color:white}
+#songs-tab{position:fixed;inset-inline-start:0;top:48%;z-index:3;writing-mode:vertical-rl;background:#344f3d;color:white;border:0;border-radius:8px 0 0 8px;padding:12px 5px;font-weight:700}
+#songs-panel{position:fixed;inset:0 0 0 auto;margin:0;width:min(30rem,94vw);height:100dvh;max-height:100dvh;max-width:100vw;padding:0;border:0;background:#faf9f3;color:#344f3d;box-shadow:-5px 0 24px #23352824}
+#songs-panel[open]{display:flex;flex-direction:column}
+#songs-panel::backdrop{background:#15221a38}
+#songs-panel header{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;border-bottom:1px solid #c8d1c6}
+#fold-songs{background:transparent;border:1px solid #aab8a7;border-radius:5px;padding:.4rem .8rem}
+.songs-scroll{overflow:auto;padding:.55rem;min-height:0}
+#songs-panel nav{display:block;columns:2;column-gap:.6rem;column-rule:1px solid #d8ded4;overflow:visible;max-width:none}
+#songs-panel .song-button{display:block;width:100%;text-align:start;white-space:normal;break-inside:avoid;padding:.52rem .6rem;border-radius:5px;font-size:1rem;line-height:1.2}
+#songs-panel .song-button:hover{background:#e7ebe1}
+</style>
+</head>
+<body>
+<div class="app">
+<button id="songs-tab" type="button" aria-haspopup="dialog" aria-controls="songs-panel" aria-expanded="false">☰ שירים</button>
+<dialog id="songs-panel" aria-labelledby="songs-label">
+<header><strong id="songs-label">בחירת שיר</strong><button type="button" id="fold-songs" aria-label="קיפול רשימת השירים">קיפול ›</button></header>
+<div class="songs-scroll"><nav class="song-list" aria-label="בחירת שיר">
+<button class="song-button" type="button" data-song="חורשת האקליפטוס">חורשת האקליפטוס</button>
+<button class="song-button" type="button" data-song="לי ולך">לי ולך</button>
+<button class="song-button" type="button" data-song="בלילה על הדשא">בלילה על הדשא</button>
+<button class="song-button" type="button" data-song="בואי לאילת">בואי לאילת</button>
+<button class="song-button" type="button" data-song="בדרך התבור">בדרך התבור</button>
+<button class="song-button" type="button" data-song="ערב מול הגלעד">ערב מול הגלעד</button>
+<button class="song-button" type="button" data-song="פרח הלילך">פרח הלילך</button>
+<button class="song-button" type="button" data-song="ערב של שושנים">ערב של שושנים</button>
+<button class="song-button" type="button" data-song="כמו צמח בר">כמו צמח בר</button>
+<button class="song-button" type="button" data-song="מי האיש">מי האיש</button>
+<button class="song-button" type="button" data-song="פשוט שריונר">פשוט שריונר</button>
+<button class="song-button" type="button" data-song="שיר של יום חולין">שיר של יום חולין</button>
+<button class="song-button" type="button" data-song="תלבשי לבן">תלבשי לבן</button>
+<button class="song-button" type="button" data-song="ימים לבנים">ימים לבנים</button>
+<button class="song-button" type="button" data-song="אני גיטרה">אני גיטרה</button>
+<button class="song-button" type="button" data-song="פנים אל מול פנים">פנים אל מול פנים</button>
+<button class="song-button" type="button" data-song="היה לי חבר היה לי אח">היה לי חבר היה לי אח</button>
+<button class="song-button" type="button" data-song="שיר העמק">שיר העמק</button>
+<button class="song-button" type="button" data-song="מראשי המכתשים">מראשי המכתשים</button>
+<button class="song-button" type="button" data-song="לילה בחוף אכזיב">לילה בחוף אכזיב</button>
+<button class="song-button" type="button" data-song="בדרך אל האור">בדרך אל האור</button>
+<button class="song-button" type="button" data-song="אני אוהב אותך בשקט כמעט בסוד">אני אוהב אותך בשקט כמעט בסוד</button>
+<button class="song-button" type="button" data-song="לאחד החיילים">לאחד החיילים</button>
+<button class="song-button" type="button" data-song="גיטרה וכינור">גיטרה וכינור</button>
+<button class="song-button" type="button" data-song="החולמים אחר השמש">החולמים אחר השמש</button>
+</nav></div>
+</dialog>
+<header class="toolbar">
+<div class="brand">ערב שירה</div>
+
+<div class="font-controls" role="group" aria-label="שליטה בגופן">
+<label for="font-family">גופן</label>
+<select id="font-family">
+<option value="Rubik">רוביק</option>
+<option value="Assistant">אסיסטנט</option>
+<option value="Heebo">היבו</option>
+<option value="FrankRuhlLibre">פרנק ריהל</option>
+<option value="Arial">אריאל</option>
+<option value="David">דוד</option>
+</select>
+<button type="button" id="font-smaller" aria-label="הקטנת הכתב">א−</button>
+<output id="font-scale" aria-label="גודל כתב">100%</output>
+<button type="button" id="font-larger" aria-label="הגדלת הכתב">א+</button>
+</div>
+<button class="screen-button" type="button" id="edit-text" aria-pressed="false">עריכת טקסט</button>
+<button class="screen-button" type="button" id="edit-layout" aria-pressed="false">סידור בתים</button>
+<button class="screen-button" type="button" id="reset-layout" hidden>איפוס מיקום</button>
+<button class="screen-button" id="chord-layer" type="button" aria-pressed="false" hidden>הצגת אקורדים</button>
+<div class="font-controls" id="score-settings" hidden>
+<label for="score-scale">גודל אקורדים</label><select id="score-scale"></select>
+<label for="score-shift">סולם</label><select id="score-shift" title="בחצאי טון ביחס לסולם השמור בשירון"></select>
+</div>
+<button class="screen-button" type="button" id="fullscreen">מסך מלא</button>
+</header>
+<main>
+<section class="slide" aria-label="שקופית השיר">
+<div class="slide-content">
+<h1 id="title"></h1>
+<p class="credit" id="credit"></p>
+<div class="lyrics" id="lyrics" aria-live="polite"></div>
+</div>
+</section>
+</main>
+<footer class="controls">
+<button class="nav-button" type="button" id="prev">הקודם</button>
+<span class="counter" id="counter" dir="rtl"></span>
+<button class="nav-button" type="button" id="next">הבא</button>
+<span class="help">אפשר לעבור גם באמצעות חצי המקלדת</span>
+</footer>
+</div>
+<script src="songs-data.js"></script>
+<script src="nikud-migration.js"></script>
+<script src="nikud-review-migration.js"></script>
+<script src="nikud-user-migration.js"></script>
+<script src="friend-song-migration.js"></script>
+<script>
+const title=document.querySelector('#title');
+const credit=document.querySelector('#credit');
+const lyrics=document.querySelector('#lyrics');
+const slide=document.querySelector('.slide');
+const previous=document.querySelector('#prev');
+const next=document.querySelector('#next');
+const counter=document.querySelector('#counter');
+const fullscreen=document.querySelector('#fullscreen');
+const fontFamily=document.querySelector('#font-family');
+const fontScale=document.querySelector('#font-scale');
+const fontSmaller=document.querySelector('#font-smaller');
+const fontLarger=document.querySelector('#font-larger');
+let scale=1;
+let editingText=false;
+let textEdits={},headingEdits={},fontSettings={};
+const editText=document.querySelector('#edit-text');
+try {
+ textEdits=JSON.parse(localStorage.getItem('song-text-edits-v1')||'{}')||{};
+ headingEdits=JSON.parse(localStorage.getItem('song-heading-edits-v1')||'{}')||{};
+ fontSettings=JSON.parse(localStorage.getItem('song-font-settings-v1')||'{}')||{};
+} catch(error) {}
+function storeValue(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));}
+ catch(error){alert('השמירה בדפדפן אינה זמינה. השינויים עשויים להימחק בסגירת הדף.');}
+}
+if(['Rubik','Assistant','Heebo','FrankRuhlLibre','Arial','David'].includes(fontSettings.family)){
+ fontFamily.value=fontSettings.family;
+ document.documentElement.style.fontFamily='"'+fontSettings.family+'", Arial, sans-serif';
+}
+if(typeof fontSettings.scale==='number'&&fontSettings.scale>=.6&&fontSettings.scale<=1.8) scale=fontSettings.scale;
+fontScale.textContent=Math.round(scale*100)+'%';
+function saveFont(){storeValue('song-font-settings-v1',{family:fontFamily.value,scale});}
+
+let editing=false;
+let positions={};
+try{positions=JSON.parse(localStorage.getItem('song-verse-positions-v1')||'{}')||{};}catch(error){positions={};}
+const editLayout=document.querySelector('#edit-layout');
+const resetLayout=document.querySelector('#reset-layout');
+
+// Preserve earlier edits while adding the requested repetitions once.
+try{
+ if(!localStorage.getItem('friend-repetitions-v1')){
+  const start=slides.findIndex(slide=>slide.title==='היה לי חבר היה לי אח');
+  const duplicateLine=(key,needle)=>{
+   if(typeof textEdits[key]!=='string') return;
+   const lines=textEdits[key].split('\n');
+   const index=lines.findIndex(line=>line.includes(needle));
+   if(index>=0 && !lines[index+1]?.includes(needle)) lines.splice(index+1,0,lines[index]);
+   textEdits[key]=lines.join('\n');
+  };
+  duplicateLine((start)+':1','איני רואה את צעדי');
+  duplicateLine((start+2)+':1','הם לא השאירו לי דבר!');
+  for(const index of [start+1,start+3]){
+   const key=index+':0';
+   if(typeof textEdits[key]==='string' && !textEdits[key].includes('היה לי חבר, היה לי אח...')){
+    textEdits[key]+='\nהיה לי חבר, היה לי אח...';
+   }
+  }
+  localStorage.setItem('song-text-edits-v1',JSON.stringify(textEdits));
+  localStorage.setItem('friend-repetitions-v1','1');
+ }
+}catch(error){}
+// Apply pointing to unchanged lines in saved edits without overwriting personal corrections.
+try{
+ if(!localStorage.getItem('song-nikud-migration-v1')){
+  localStorage.setItem('song-text-edits-before-nikud-v1',JSON.stringify(textEdits));
+  for(const [key,versions] of Object.entries(nikudMigration)){
+   if(typeof textEdits[key]!=='string') continue;
+   const replacements=new Map();
+   versions.before.forEach((line,index)=>{
+    const pointed=versions.after[index];
+    if(!replacements.has(line)) replacements.set(line,pointed);
+    else if(replacements.get(line)!==pointed) replacements.set(line,null);
+   });
+   textEdits[key]=textEdits[key].split('\n').map(line=>replacements.get(line)??line).join('\n');
+  }
+  localStorage.setItem('song-text-edits-v1',JSON.stringify(textEdits));
+  localStorage.setItem('song-nikud-migration-v1','1');
+ }
+}catch(error){}
+// Update exact unchanged lines in saved edits; preserve user-altered lines.
+try{
+ if(!localStorage.getItem('song-nikud-review-v1')){
+  localStorage.setItem('song-text-edits-before-nikud-review-v1',JSON.stringify(textEdits));
+  for(const [key,pairs] of Object.entries(nikudReviewMigration)){
+   if(typeof textEdits[key]!=='string') continue;
+   const replacements=new Map(pairs);
+   textEdits[key]=textEdits[key].split('\n').map(line=>replacements.get(line)??line).join('\n');
+  }
+  localStorage.setItem('song-text-edits-v1',JSON.stringify(textEdits));
+  localStorage.setItem('song-nikud-review-v1','1');
+ }
+}catch(error){}
+// Preserve individual edits and update saved lines that match earlier versions.
+try{
+ if(!localStorage.getItem('song-nikud-user-corrections-v1')){
+  localStorage.setItem('song-text-edits-before-user-corrections-v1',JSON.stringify(textEdits));
+  for(const [key,pairs] of Object.entries(nikudUserMigration)){
+   if(typeof textEdits[key]!=='string') continue;
+   const replacements=new Map(pairs);
+   textEdits[key]=textEdits[key].split('\n').map(line=>replacements.get(line)??line).join('\n');
+  }
+  localStorage.setItem('song-text-edits-v1',JSON.stringify(textEdits));
+  localStorage.setItem('song-nikud-user-corrections-v1','1');
+ }
+}catch(error){}
+// Make room for the added chorus while retaining saved edits and positions for later songs.
+try{
+ if(!localStorage.getItem('friend-song-third-verse-v1')){
+  localStorage.setItem('friend-song-text-backup-v1',JSON.stringify(textEdits));
+  localStorage.setItem('friend-song-positions-backup-v1',JSON.stringify(positions));
+  for(const [key,versions] of Object.entries(friendSongMigration)){
+   if(typeof textEdits[key]!=='string') continue;
+   textEdits[key]=textEdits[key].split('\n').map((line,i)=>
+    line===versions.before[i]?versions.after[i]:line).join('\n');
+  }
+  const shiftSaved=items=>{
+   const shifted={};
+   for(const [key,value] of Object.entries(items)){
+    const match=key.match(/^(\d+):(\d+)$/);
+    if(!match){shifted[key]=value;continue;}
+    const slide=Number(match[1]);
+    if(slide===87) continue;
+    shifted[(slide>=88?slide+1:slide)+':'+match[2]]=value;
+   }
+   return shifted;
+  };
+  textEdits=shiftSaved(textEdits);
+  positions=shiftSaved(positions);
+  localStorage.setItem('song-text-edits-v1',JSON.stringify(textEdits));
+  localStorage.setItem('song-verse-positions-v1',JSON.stringify(positions));
+  localStorage.setItem('friend-song-third-verse-v1','1');
+ }
+}catch(error){}
+function positionKey(index){return current+':'+index;}
+function defaultPosition(index,count){
+ if(count===1) return {x:.5,y:.5};
+ return index===0?{x:.73,y:.29}:{x:.27,y:.71};
+}
+function clampPosition(block,position){
+ const bounds=lyrics.getBoundingClientRect();
+ if(!bounds.width || !bounds.height) return position;
+ const rect=block.getBoundingClientRect();
+ const minX=Math.min(.5,rect.width/(2*bounds.width));
+ const minY=Math.min(.5,rect.height/(2*bounds.height));
+ return {x:Math.max(minX,Math.min(1-minX,position.x)),y:Math.max(minY,Math.min(1-minY,position.y))};
+}
+function placeBlock(block,position){
+ const bounded=clampPosition(block,position);
+ block.style.left=(bounded.x*100)+'%';
+ block.style.top=(bounded.y*100)+'%';
+ return bounded;
+}
+function placeAll(){
+ const blocks=Array.from(lyrics.children);
+ blocks.forEach((block,index)=>placeBlock(block,positions[positionKey(index)]||defaultPosition(index,blocks.length)));
+}
+function savePositions(){storeValue('song-verse-positions-v1',positions);}
+function setupBlock(block,index){
+ block.contentEditable=editingText?'plaintext-only':'false';
+ block.addEventListener('input',()=>{
+  textEdits[positionKey(index)]=block.innerText.replace(/\r/g,'');
+  storeValue('song-text-edits-v1',textEdits);
+  fitLyrics();
+ });
+ block.tabIndex=editing?0:-1;
+ block.setAttribute('aria-label','בית '+(index+1)+' — ניתן לגרירה במצב סידור בתים');
+ let offsetX=0,offsetY=0;
+ block.addEventListener('pointerdown',event=>{
+  if(!editing || event.button!==0) return;
+  event.preventDefault();
+  const box=block.getBoundingClientRect();
+  offsetX=event.clientX-(box.left+box.width/2);
+  offsetY=event.clientY-(box.top+box.height/2);
+  block.setPointerCapture(event.pointerId);
+ });
+ block.addEventListener('pointermove',event=>{
+  if(!editing||!block.hasPointerCapture(event.pointerId)) return;
+  const bounds=lyrics.getBoundingClientRect();
+  const next={x:(event.clientX-offsetX-bounds.left)/bounds.width,y:(event.clientY-offsetY-bounds.top)/bounds.height};
+  positions[positionKey(index)]=placeBlock(block,next);
+ });
+ const finish=event=>{
+  if(block.hasPointerCapture(event.pointerId)) block.releasePointerCapture(event.pointerId);
+  savePositions();
+ };
+ block.addEventListener('pointerup',finish);
+ block.addEventListener('pointercancel',finish);
+ block.addEventListener('keydown',event=>{
+  if(!editing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+  event.preventDefault();event.stopPropagation();
+  const coords=positions[positionKey(index)]||defaultPosition(index,lyrics.children.length);
+  const step=event.shiftKey?.05:.01;
+  const dx=event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0;
+  const dy=event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0;
+  positions[positionKey(index)]=placeBlock(block,{x:coords.x+dx,y:coords.y+dy});
+  savePositions();
+ });
+}
+function fitLyrics(){
+ lyrics.style.fontSize='';
+ const base=parseFloat(getComputedStyle(lyrics).fontSize);
+ const blocks=Array.from(lyrics.children);
+ if(!lyrics.clientWidth||!lyrics.clientHeight||!blocks.length) return;
+ let low=1,high=base*scale;
+ const maxWidth=lyrics.clientWidth*(blocks.length>1?.48:.98);
+ const maxHeight=lyrics.clientHeight*(blocks.length>1?.57:.96);
+ for(let i=0;i<16;i++){
+  const size=(low+high)/2;
+  lyrics.style.fontSize=size+'px';
+  const fits=blocks.every(block=>block.getBoundingClientRect().width<=maxWidth && block.getBoundingClientRect().height<=maxHeight);
+  if(fits) low=size; else high=size;
+ }
+ lyrics.style.fontSize=Math.floor(low*10)/10+'px';
+ placeAll();
+}
+editLayout.addEventListener('click',()=>{
+ if(editingText) setTextEditing(false);
+ editing=!editing;
+ lyrics.classList.toggle('editing',editing);
+ editLayout.textContent=editing?'סיום סידור':'סידור בתים';
+ editLayout.setAttribute('aria-pressed',String(editing));
+ resetLayout.hidden=!editing;
+ Array.from(lyrics.children).forEach(block=>block.tabIndex=editing?0:-1);
+});
+resetLayout.addEventListener('click',()=>{
+ Array.from(lyrics.children).forEach((block,index)=>delete positions[positionKey(index)]);
+ savePositions();
+ placeAll();
+});
+
+function setTextEditing(enabled){
+ editingText=enabled;
+ editText.textContent=enabled?'סיום עריכת טקסט':'עריכת טקסט';
+ editText.setAttribute('aria-pressed',String(enabled));
+ [title,credit,...lyrics.children].forEach(element=>{
+  element.contentEditable=enabled?'plaintext-only':'false';
+  element.spellcheck=false;
+ });
+}
+editText.addEventListener('click',()=>{
+ if(editing){
+  editing=false;
+  lyrics.classList.remove('editing');
+  editLayout.textContent='סידור בתים';
+  editLayout.setAttribute('aria-pressed','false');
+  resetLayout.hidden=true;
+  Array.from(lyrics.children).forEach(block=>block.tabIndex=-1);
+ }
+ setTextEditing(!editingText);show(current);
+});
+function saveHeadings(){
+ headingEdits[slides[current].title]={title:title.innerText.replace(/\n/g,' '),credit:credit.innerText.replace(/\n/g,' ')};
+ storeValue('song-heading-edits-v1',headingEdits);
+}
+title.addEventListener('input',saveHeadings);
+credit.addEventListener('input',saveHeadings);
+function changeScale(delta){
+ scale=Math.max(.6,Math.min(1.8,Math.round((scale+delta)*10)/10));
+ fontScale.textContent=Math.round(scale*100)+'%';
+ saveFont();
+ fontSmaller.disabled=scale<=.6;
+ fontLarger.disabled=scale>=1.8;
+ fitLyrics();
+}
+fontFamily.addEventListener('change',()=>{
+ document.documentElement.style.fontFamily='"'+fontFamily.value+'", Arial, sans-serif';
+ fitLyrics();
+});
+fontSmaller.addEventListener('click',()=>changeScale(-.1));
+fontLarger.addEventListener('click',()=>changeScale(.1));
+window.addEventListener('resize',fitLyrics);
+document.fonts.ready.then(fitLyrics);
+let current=0;
+const layer=document.querySelector('#chord-layer');
+const scoreSource=document.createElement('iframe');
+scoreSource.hidden=true;
+scoreSource.title='מקור האקורדים';
+let scores=new Map(),showChords=false;
+const shifts=Object.create(null);
+const scalePicker=document.querySelector('#score-scale'),shiftPicker=document.querySelector('#score-shift');
+for(const n of [60,80,100,120,140,160,200])scalePicker.add(new Option(n+'%',n));
+let scoreScale=100;
+try{scoreScale=Number(localStorage.getItem('presentation-chord-size'))||100}catch{}
+scalePicker.value=String(scoreScale);
+function applyScoreSize(){lyrics.style.setProperty('--symbol-size',(.45*Number(scalePicker.value||100)/100)+'em')}
+applyScoreSize();
+scalePicker.onchange=()=>{applyScoreSize();storeValue('presentation-chord-size',Number(scalePicker.value));fitLyrics()};
+for(let n=-11;n<=11;n++)shiftPicker.add(new Option(n===0?'ברירת המחדל':(n>0?'＋':'−')+Math.abs(n),n));
+shiftPicker.onchange=()=>{shifts[slides[current].title]=Number(shiftPicker.value);requestScore()};
+
+function requestScore(){scoreSource.contentWindow?.postMessage({type:'presentation-score',shifts},'*')}
+scoreSource.addEventListener('load',requestScore);
+window.addEventListener('message',event=>{
+ if(event.source!==scoreSource.contentWindow || event.data?.type!=='presentation-score-data')return;
+ scores=new Map(event.data.songs);
+ show(current);
+});
+scoreSource.src='songbook.html#presentation';
+document.body.append(scoreSource);
+layer.onclick=()=>{showChords=!showChords;if(showChords)requestScore();show(current)};
+function renderScore(block,lines,pointed){
+ block.replaceChildren();
+ lines.forEach((parts,i)=>{
+  const row=document.createElement('span');row.className='score-row';
+  const plain=parts.map(pair=>pair[1]).join('');
+  const letters=(pointed[i]||'').match(/\P{M}\p{M}*/gu)||[];
+  const pointedMatches=letters.map(g=>g[0]).join('')===plain;
+  let pos=0;
+  for(const [ch,words] of parts){
+   const fragment=document.createElement('span');fragment.className='score-fragment';
+   const symbol=document.createElement('bdi');symbol.dir='ltr';symbol.className='score-symbol';symbol.textContent=ch;
+   const lyric=document.createElement('span');
+   lyric.textContent=pointedMatches?letters.slice(pos,pos+words.length).join(''):words;
+   pos+=words.length;fragment.append(symbol,lyric);row.append(fragment);
+  }
+  block.append(row);
+ });
+}
+function show(index){
+ let target=Math.max(0,Math.min(slides.length-1,index));
+ const direction=index<current?-1:1;
+ while(slides[target]?.hidden && target+direction>=0 && target+direction<slides.length) target+=direction;
+ if(slides[target]?.hidden) return;
+ current=target;
+ const item=slides[current];
+ const scoreBlocks=scores.get(item.title);
+ layer.hidden=!scoreBlocks;
+ layer.disabled=editingText;
+ const active=showChords&&!layer.hidden&&!editingText;
+ document.querySelector('#score-settings').hidden=!active;
+ shiftPicker.value=String(shifts[item.title]||0);
+ layer.setAttribute('aria-pressed',String(active));
+ layer.textContent=active?'הסתרת אקורדים':'הצגת אקורדים';
+ const headings=headingEdits[item.title]||{};
+ title.textContent=headings.title??item.title;
+ credit.textContent=headings.credit??item.credits;
+ slide.style.backgroundImage='url("'+item.background+'")';
+ const countBlocks=s=>s.blocks.length+(s.scoreExtraAfter||0);
+ const start=slides.slice(0,current).filter(s=>!s.hidden&&s.title===item.title).reduce((n,s)=>n+countBlocks(s),0);
+ const groups=item.blocks.slice();
+ if(active)for(let i=0;i<(item.scoreExtraAfter||0);i++)groups.push([]);
+ lyrics.replaceChildren(...groups.map((lines,index)=>{
+  const p=document.createElement('p');p.className='verse';
+  p.textContent=textEdits[positionKey(index)]??lines.join('\n');
+  if(active&&scoreBlocks[start+index])renderScore(p,scoreBlocks[start+index],p.textContent.split('\n'));
+  setupBlock(p,index);return p;
+ }));
+ previous.disabled=current===0;
+ next.disabled=current===slides.length-1;
+ const first=slides.findIndex(s=>s.title===item.title);
+ const count=slides.filter(s=>s.title===item.title&&!s.hidden).length;
+ const visibleIndex=slides.slice(first,current+1).filter(s=>s.title===item.title&&!s.hidden).length;
+ counter.textContent=visibleIndex+' מתוך '+count;
+ document.querySelectorAll('.song-button').forEach(button=>button.setAttribute('aria-current',button.dataset.song===item.title?'true':'false'));
+ document.title=item.title+' | ערב שירה';
+ fitLyrics();
+}
+previous.addEventListener('click',()=>show(current-1));
+next.addEventListener('click',()=>show(current+1));
+const songsPanel=document.querySelector('#songs-panel');
+const songsTab=document.querySelector('#songs-tab');
+songsTab.onclick=()=>{
+ songsPanel.showModal();
+ songsTab.setAttribute('aria-expanded','true');
+ songsPanel.querySelector('[aria-current=true]')?.focus();
+};
+songsPanel.onclose=()=>{songsTab.setAttribute('aria-expanded','false');songsTab.focus()};
+document.querySelector('#fold-songs').onclick=()=>songsPanel.close();
+songsPanel.onclick=event=>{
+ if(event.target===songsPanel && event.clientX<songsPanel.getBoundingClientRect().left)songsPanel.close();
+};
+songsPanel.querySelectorAll('.song-button').forEach(button=>button.onclick=()=>{
+ show(slides.findIndex(item=>item.title===button.dataset.song));
+ songsPanel.close();
+});
+document.addEventListener('keydown',event=>{if(songsPanel.open||event.target.isContentEditable||event.target.closest('select,.verse')) return;if(event.key==='ArrowLeft'||event.key==='PageDown'){event.preventDefault();show(current+1)}if(event.key==='ArrowRight'||event.key==='PageUp'){event.preventDefault();show(current-1)}});
+fullscreen.addEventListener('click',async()=>{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}});
+document.addEventListener('fullscreenchange',()=>{fullscreen.textContent=document.fullscreenElement?'יציאה ממסך מלא':'מסך מלא'});
+fontSmaller.disabled=scale<=.6;
+fontLarger.disabled=scale>=1.8;
+show(0);
+</script>
+</body>
+</html>
+
