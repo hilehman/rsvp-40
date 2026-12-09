@@ -414,6 +414,13 @@ fontSmaller.addEventListener('click',()=>changeScale(-.1));
 fontLarger.addEventListener('click',()=>changeScale(.1));
 window.addEventListener('resize',fitLyrics);
 document.fonts.ready.then(fitLyrics);
+const songOrderKey='song-order-v1';
+const presentationSongs=()=>[...new Set(slides.map(s=>s.title))];
+function normalizePresentationOrder(value){const names=presentationSongs(),valid=Array.isArray(value)?value.filter(n=>names.includes(n)):[];return [...new Set(valid),...names.filter(n=>!valid.includes(n))]}
+function readPresentationOrder(){try{return normalizePresentationOrder(JSON.parse(localStorage.getItem(songOrderKey)||'null'))}catch{return normalizePresentationOrder(null)}}
+let songOrder=readPresentationOrder(),slideOrder=[];
+function applyPresentationOrder(value=songOrder){songOrder=normalizePresentationOrder(value);const rank=new Map(songOrder.map((name,i)=>[name,i]));slideOrder=slides.map((_,i)=>i).sort((a,b)=>rank.get(slides[a].title)-rank.get(slides[b].title));const nav=document.querySelector('.song-list'),buttons=new Map([...nav.querySelectorAll('.song-button')].map(b=>[b.dataset.song,b]));for(const name of songOrder)if(buttons.has(name))nav.append(buttons.get(name))}
+applyPresentationOrder();
 let current=0;
 const layer=document.querySelector('#chord-layer');
 const scoreSource=document.createElement('iframe');
@@ -460,6 +467,7 @@ function renderScore(block,lines,pointed){
   block.append(row);
  });
 }
+function moveSlide(step){let at=slideOrder.indexOf(current)+step;while(at>=0&&at<slideOrder.length&&slides[slideOrder[at]]?.hidden)at+=step;if(at>=0&&at<slideOrder.length)show(slideOrder[at])}
 function show(index){
  let target=Math.max(0,Math.min(slides.length-1,index));
  const direction=index<current?-1:1;
@@ -489,8 +497,8 @@ function show(index){
   if(active&&scoreBlocks[start+index])renderScore(p,scoreBlocks[start+index],p.textContent.split('\n'));
   setupBlock(p,index);return p;
  }));
- previous.disabled=current===0;
- next.disabled=current===slides.length-1;
+ const orderPosition=slideOrder.indexOf(current);previous.disabled=orderPosition<=0;
+ next.disabled=orderPosition<0||orderPosition>=slideOrder.length-1;
  const first=slides.findIndex(s=>s.title===item.title);
  const count=slides.filter(s=>s.title===item.title&&!s.hidden).length;
  const visibleIndex=slides.slice(first,current+1).filter(s=>s.title===item.title&&!s.hidden).length;
@@ -499,8 +507,8 @@ function show(index){
  document.title=item.title+' | ערב שירה';
  fitLyrics();
 }
-previous.addEventListener('click',()=>show(current-1));
-next.addEventListener('click',()=>show(current+1));
+previous.addEventListener('click',()=>moveSlide(-1));
+next.addEventListener('click',()=>moveSlide(1));
 const songsPanel=document.querySelector('#songs-panel');
 const songsTab=document.querySelector('#songs-tab');
 songsTab.onclick=()=>{
@@ -517,12 +525,13 @@ songsPanel.querySelectorAll('.song-button').forEach(button=>button.onclick=()=>{
  show(slides.findIndex(item=>item.title===button.dataset.song));
  songsPanel.close();
 });
-document.addEventListener('keydown',event=>{if(songsPanel.open||event.target.isContentEditable||event.target.closest('select,.verse')) return;if(event.key==='ArrowLeft'||event.key==='PageDown'){event.preventDefault();show(current+1)}if(event.key==='ArrowRight'||event.key==='PageUp'){event.preventDefault();show(current-1)}});
+document.addEventListener('keydown',event=>{if(songsPanel.open||event.target.isContentEditable||event.target.closest('select,.verse')) return;if(event.key==='ArrowLeft'||event.key==='PageDown'){event.preventDefault();moveSlide(1)}if(event.key==='ArrowRight'||event.key==='PageUp'){event.preventDefault();moveSlide(-1)}});
+window.addEventListener('storage',event=>{if(event.key!==songOrderKey)return;applyPresentationOrder(JSON.parse(event.newValue||'null'));show(current)});
 fullscreen.addEventListener('click',async()=>{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}});
 document.addEventListener('fullscreenchange',()=>{fullscreen.textContent=document.fullscreenElement?'יציאה ממסך מלא':'מסך מלא'});
 fontSmaller.disabled=scale<=.6;
 fontLarger.disabled=scale>=1.8;
-show(0);
+show(slideOrder.find(index=>!slides[index]?.hidden)??0);
 </script>
 </body>
 </html>
