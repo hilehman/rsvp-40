@@ -1953,4 +1953,11 @@ const slides = [
       ]
     ]
   }
+  ,{
+    "title": "אילנה ויונתן להמן",
+    "credits": "40 שנות נישואין",
+    "background": "guitar-watercolor.png",
+    "blocks": [],
+    "cover": true
+  }
 ];

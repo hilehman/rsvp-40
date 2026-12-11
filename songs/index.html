@@ -415,12 +415,12 @@ fontLarger.addEventListener('click',()=>changeScale(.1));
 window.addEventListener('resize',fitLyrics);
 document.fonts.ready.then(fitLyrics);
 const songOrderKey='song-order-v1';
-const presentationSongs=()=>[...new Set(slides.map(s=>s.title))];
+const presentationSongs=()=>[...new Set(slides.filter(s=>!s.cover).map(s=>s.title))];
 const defaultSongOrder=["חורשת האקליפטוס","ערב מול הגלעד","שיר העמק","כמו צמח בר","ימים לבנים","בלילה על הדשא","בדרך התבור","מראשי המכתשים","בואי לאילת","לי ולך","פרח הלילך","ערב של שושנים","לילה בחוף אכזיב","פשוט שריונר","לאחד החיילים","היה לי חבר היה לי אח","בדרך אל האור","מי האיש","גיטרה וכינור","פנים אל מול פנים","אני אוהב אותך בשקט כמעט בסוד","תלבשי לבן","אני גיטרה","שיר של יום חולין","החולמים אחר השמש"];
 function normalizePresentationOrder(value){const names=presentationSongs(),valid=Array.isArray(value)?value.filter(n=>names.includes(n)):[];return [...new Set(valid),...names.filter(n=>!valid.includes(n))]}
 function readPresentationOrder(){try{return normalizePresentationOrder(JSON.parse(localStorage.getItem(songOrderKey)||'null')||defaultSongOrder)}catch{return normalizePresentationOrder(defaultSongOrder)}}
 let songOrder=readPresentationOrder(),slideOrder=[];
-function applyPresentationOrder(value=songOrder){songOrder=normalizePresentationOrder(value);const rank=new Map(songOrder.map((name,i)=>[name,i]));slideOrder=slides.map((_,i)=>i).sort((a,b)=>rank.get(slides[a].title)-rank.get(slides[b].title));const nav=document.querySelector('.song-list'),buttons=new Map([...nav.querySelectorAll('.song-button')].map(b=>[b.dataset.song,b]));for(const name of songOrder)if(buttons.has(name))nav.append(buttons.get(name))}
+function applyPresentationOrder(value=songOrder){songOrder=normalizePresentationOrder(value);const rank=new Map(songOrder.map((name,i)=>[name,i]));slideOrder=slides.map((_,i)=>i).sort((a,b)=>Number(Boolean(slides[b].cover))-Number(Boolean(slides[a].cover))||(rank.get(slides[a].title)??Infinity)-(rank.get(slides[b].title)??Infinity));const nav=document.querySelector('.song-list'),buttons=new Map([...nav.querySelectorAll('.song-button')].map(b=>[b.dataset.song,b]));for(const name of songOrder)if(buttons.has(name))nav.append(buttons.get(name))}
 applyPresentationOrder();
 let current=0;
 const layer=document.querySelector('#chord-layer');
